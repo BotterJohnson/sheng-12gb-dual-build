@@ -1,13 +1,13 @@
-"""Prepare the sheng 256 GiB / 48 GiB side-by-side build. No device access."""
+"""Prepare the sheng 256 GiB / 80 GiB side-by-side build. No device access."""
 import argparse
 import hashlib
 import json
 import tomllib
 from pathlib import Path
 
-FIRST = 51424000
+FIRST = 43035392
 LAST = 64006911
-DATA_GIB = 30
+DATA_GIB = 62
 OS = 'macos-27.3-26C5035r'
 
 
@@ -36,7 +36,7 @@ def protect_layout(src):
       androidLast = entryLast;
     }
     bool match = true;''')
-    src = once(src, '  gRootDiagnostic.first = layout->userdataFirst;', f'''  // Android must still occupy its original start and end directly before the 48 GiB volume.
+    src = once(src, '  gRootDiagnostic.first = layout->userdataFirst;', f'''  // Android must still occupy its original start and end directly before the 80 GiB volume.
   if (layout->userdataFirst != {FIRST}ULL || layout->userdataLast != {LAST}ULL ||
       androidLast + 1 != layout->userdataFirst) {{
     *why = "unexpected dual-system layout";
@@ -61,7 +61,7 @@ def prepare(device):
     profile = config['os_overrides'][OS]
     if config['userdata'] != dict(first_lba=FIRST, last_lba=LAST, lba_bytes=4096):
         raise ValueError('Layout mismatch')
-    if (LAST-FIRST+1)*4096 != 48*1024**3 or profile['payload']['runtime']['data_gib'] != DATA_GIB:
+    if (LAST-FIRST+1)*4096 != 80*1024**3 or profile['payload']['runtime']['data_gib'] != DATA_GIB:
         raise ValueError('Incorrect storage size')
     args = profile['payload']['kernel_args']
     if any(a.startswith('data-reset=') for a in args) or not {'touch=4','touch-hid=1','touch-split=1'} <= set(args):

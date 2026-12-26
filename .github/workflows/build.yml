@@ -124,7 +124,7 @@ jobs:
       - name: Build 12 GB kernel, touch drivers and firmware
         working-directory: device
         env:
-          UNIXNU_DATA_GIB: '30'
+          UNIXNU_DATA_GIB: '62'
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -eu
