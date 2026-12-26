@@ -54,7 +54,7 @@ static UfsRootDiagnostics gRootDiagnostic;
 
 constexpr uint64_t firstAndroid = 3094592;
 constexpr uint64_t lastMac = 64006911;
-constexpr uint64_t firstMac = lastMac + 1 - (80ULL << 30) / 4096;
+constexpr uint64_t firstMac = lastMac + 1 - (100ULL << 30) / 4096;
 constexpr unsigned androidSlot = 29;
 constexpr unsigned macSlot = 30;
 static uint8_t header[4096], entries[128 * 128], manifest[4096];
@@ -159,7 +159,7 @@ static void run(const char *name, void (*mutate)(), bool valid = false,
 }
 
 int main() {
-    run("80 GiB unixnu adjacent to userdata", [] {}, true);
+    run("100 GiB unixnu adjacent to userdata", [] {}, true);
     run("GPT entry order reversed", [] {
         std::swap_ranges(entry(androidSlot), entry(androidSlot) + 128, entry(macSlot));
     }, true);
@@ -173,7 +173,7 @@ int main() {
         partition(androidSlot, "userdata_old", firstAndroid, firstMac - 1);
     });
     run("reversed partition locations", [] {
-        constexpr uint64_t end = firstAndroid + (80ULL << 30) / 4096;
+        constexpr uint64_t end = firstAndroid + (100ULL << 30) / 4096;
         partition(androidSlot, "unixnu", firstAndroid, end - 1);
         partition(macSlot, "userdata", end, lastMac);
     });
@@ -185,7 +185,7 @@ int main() {
     run("overlap", [] { put64(entry(androidSlot) + 40, firstMac); });
     run("gap", [] { put64(entry(androidSlot) + 40, firstMac - 2); });
     run("wrong Android start", [] { put64(entry(androidSlot) + 32, firstAndroid + 1); });
-    run("moved 80 GiB volume", [] {
+    run("moved 100 GiB volume", [] {
         put64(entry(androidSlot) + 40, firstMac - 257);
         put64(entry(macSlot) + 32, firstMac - 256);
         put64(entry(macSlot) + 40, lastMac - 256);
